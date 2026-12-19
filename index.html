@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mini Soccer League</title>
+<meta name="claude:search" content="A 2D arcade 1v1 soccer game in a bright beach-volleyball cartoon style with goalies, a long pitch, 12 clubs with flags, a custom club maker, a knockout World Cup and an equipment shop. The home screen shows a snapshot of your last match.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Goldman:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--fg:#f0f2f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;width:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100vh;width:100vw;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.4 "Goldman",system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
+button,select,input,textarea{font-family:inherit}
+
+/* Full screen while keeping 16:9 aspect ratio (no stretching) */
+#w{position:relative;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));overflow:hidden;border-radius:0}
+
+/* If you want edge-to-edge full screen with NO black bars (may stretch), replace #w above with:
+#w{position:relative;width:100vw;height:100vh;overflow:hidden;border-radius:0}
+*/
+
+canvas{width:100%;height:100%;display:block;background:#222}
+#ui{position:absolute;inset:0;overflow:auto;padding:14px;box-sizing:border-box;color:#fff;text-shadow:0 1px 3px #000a}
+h2{margin:0 0 8px;font-size:24px}
+button{background:linear-gradient(#4aa8f0,#1c5fd0);color:#fff;border:3px solid #e6d11a;border-radius:24px;padding:8px 18px;font-size:15px;font-weight:700;cursor:pointer;margin:4px;box-shadow:0 3px 0 #0a1a6a;text-shadow:0 1px 2px #0008}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #0a1a6a}
+button.s{background:#ffffff22;border-color:#ffffff66}
+button.b{display:block;width:min(280px,72%);margin:7px auto;padding:11px;font-size:18px;box-shadow:0 4px 0 #0a1a6a}
+button.ic{width:48px;height:48px;border-radius:50%;padding:0;font-size:22px}
+select,input,textarea{background:#05104f99;color:#fff;border:1px solid #fff5;border-radius:8px;padding:5px 8px;margin:3px}
+textarea{width:92%;height:80px;font-size:11px}
+select option{background:#0a1470;color:#fff}
+.r{background:#05104f99;border:1px solid #e6d11a55;border-radius:12px;padding:8px 10px;margin:6px 0;width:100%;max-width:520px;box-sizing:border-box}
+.hm{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;text-shadow:0 2px 4px #000a}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin-bottom:8px}
+.tc{cursor:pointer;text-align:center;padding:6px;border-radius:12px;background:#05104f99;border:2px solid #fff3;font-size:12px}.tc:hover{border-color:#e6d11a}
+.fl{width:100%;aspect-ratio:16/9;border:2px solid #111;border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.fl img{width:100%;height:100%;object-fit:cover;display:block}
+.cr{width:30%;aspect-ratio:1;border-radius:50%;border:2px solid #111;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;overflow:hidden;text-shadow:none}
+.ts{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:20;background:#e6d11a;color:#111;border:3px solid #111;border-radius:20px;padding:6px 16px;font-weight:700;box-shadow:0 3px 0 #111;pointer-events:none}
+.ctr{min-height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}
+.vl{flex:1;width:3px;min-height:14px;background:#e6d11a;border-radius:2px}
+.sr{display:flex;align-items:center;gap:8px;font-size:12px;margin:3px 0}.sr span{width:100px;text-align:left}.sr b{width:20px;text-align:right}
+.bar{flex:1;height:10px;background:#ffffff33;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4aa8f0,#e6d11a)}
+.pzp{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#050e46bb;color:#fff;text-shadow:0 1px 3px #000a}
+*{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%2714%27%20fill%3D%27white%27%20stroke%3D%27black%27%20stroke-width%3D%272%27/%3E%3Cpolygon%20points%3D%2716%2C9%2021%2C13%2019%2C19%2013%2C19%2011%2C13%27%20fill%3D%27black%27/%3E%3Cpath%20d%3D%27M16%209V3M21%2013l6-2M19%2019l4%206M13%2019l-4%206M11%2013l-6-2%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20fill%3D%27none%27/%3E%3C/svg%3E") 16 16,auto!important}
+.sw{width:26px;height:26px;border-radius:50%;border:3px solid #111;display:inline-block;margin:2px}.sw.on{outline:3px solid #e6d11a}
+</style>
+</head>
+<body>
+<div id="w">
+  <canvas id="c" width="960" height="540"></canvas>
+  <div id="ui"></div>
+</div>
+<script>
+  // Paste your original JavaScript here unchanged
+</script>
+</body>
+</html>
